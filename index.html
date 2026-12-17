@@ -708,7 +708,25 @@
 
         function populateClassDropdown() {
             const selectKelas = document.getElementById('dropdown-kelas');
-            const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))].sort();
+            const urutanJenjang = ["MSW", "MSU"];
+        
+            const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))]
+                .filter(Boolean) // Mencegah error jika ada data siswa yang kolom kelasnya kosong
+                .sort((a, b) => {
+                    const [angkaA, jenjangA] = a.trim().split(" ");
+                    const [angkaB, jenjangB] = b.trim().split(" ");
+        
+                    const indexA = urutanJenjang.indexOf(jenjangA);
+                    const indexB = urutanJenjang.indexOf(jenjangB);
+        
+                    // Jika jenjang berbeda, urutkan sesuai urutanJenjang (MSW dulu, lalu MSU)
+                    if (indexA !== indexB) {
+                        return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
+                    }
+        
+                    // Jika jenjang sama, urutkan berdasarkan angka kelasnya (1, 2, 3)
+                    return Number(angkaA) - Number(angkaB);
+                });
 
             selectKelas.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
                 uniqueClasses.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
