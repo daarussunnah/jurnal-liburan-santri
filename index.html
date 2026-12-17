@@ -92,10 +92,10 @@
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="connection-text">Mode Simulasi</span>
                     </div>
-                    <button onclick="openSetupModal()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 transition text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 backdrop-blur-sm">
-                        <i data-lucide="settings" class="w-4 h-4 text-amber-300"></i>
-                        <span>Setup Google Sheet</span>
-                    </button>
+                <button onclick="openGuideModal()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 transition text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 backdrop-blur-sm">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
+                    <span>Panduan Jurnal</span>
+                </button>
                 </div>
             </div>
         </div>
@@ -854,6 +854,46 @@ function jsonResponse(obj) {
         </div>
     </div>
 
+    <!-- MODAL PANDUAN MENGISI JURNAL -->
+<div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+        <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="book-open" class="w-5 h-5 text-amber-300"></i>
+                <h3 class="font-extrabold text-base sm:text-lg">Panduan Mengisi Jurnal Liburan</h3>
+            </div>
+            <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                <p class="font-bold text-slate-900 mb-1">1. Pilih Kelas & Nama Santri</p>
+                <p class="text-slate-600">Pilih kelasmu pada menu dropdown pertama, lalu pilih namamu pada dropdown kedua dan klik <strong>Lanjut</strong>.</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                <p class="font-bold text-slate-900 mb-1">2. Buat atau Masukkan PIN Rahasia</p>
+                <p class="text-slate-600">Jika baru pertama kali mengisi, buat PIN 4–6 angka yang mudah diingat. Jika sudah pernah, masukkan PIN yang sama agar jurnalmu tetap aman.</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                <p class="font-bold text-slate-900 mb-1">3. Lengkapi Mutaba'ah & Cerita Hari Ini</p>
+                <p class="text-slate-600">Pilih tanggal, centang sholat wajib 5 waktu serta amalan sunnah/bantu orang tua, isi jumlah halaman tilawah, pilih perasaan hari ini, lalu tulis cerita kegiatanmu.</p>
+            </div>
+            <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
+                <p class="font-bold text-emerald-900 mb-1">4. Simpan & Kunci Sesi</p>
+                <p class="text-emerald-800">Klik <strong>Simpan Jurnal ke Sistem</strong> untuk merekam laporan ke riwayat pribadimu, lalu klik <strong>Selesai & Kunci Jurnal</strong> jika sudah selesai.</p>
+            </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <button onclick="closeGuideModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition">
+                Mengerti, Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
     <!-- APPLICATION LOGIC -->
     <script>
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwCATbTlZWbaO97VWM3j3tZd7SQuV4PyQIqICCBcnDtLE16jF_m9zGbh_aPJRP84PZC/exec";
@@ -1405,6 +1445,15 @@ function jsonResponse(obj) {
             container.appendChild(toast);
             lucide.createIcons();
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
+        }
+
+        function openGuideModal() {
+            document.getElementById('guide-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guide-modal').classList.add('hidden');
         }
     </script>
 </body>
