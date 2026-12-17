@@ -84,18 +84,23 @@
                     <p class="text-emerald-100 text-xs sm:text-sm mt-1.5 max-w-xl">
                         Pantau ibadah, tilawah, dan kegiatan bermanfaat selama liburan di rumah. Data tersimpan aman dan bersifat pribadi.
                     </p>
+                    <!-- Badge Periode Liburan -->
+                    <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-950/60 border border-emerald-400/30 text-amber-200 text-xs font-semibold">
+                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Periode Liburan: <strong id="holiday-period-text">20 Des 2026 – 2 Jan 2027</strong></span>
+                    </div>
                 </div>
 
-                <!-- Connection Status & Admin Setup Button -->
+                <!-- Badge Status Disembunyikan & Tombol Panduan Jurnal -->
                 <div class="flex items-center gap-2 self-start sm:self-center">
-                    <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                    <div id="connection-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="connection-text">Mode Simulasi</span>
                     </div>
-                <button onclick="openGuideModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
-                    <span>Panduan Jurnal</span>
-                </button>
+                    <button onclick="openGuideModal()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 transition text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 backdrop-blur-sm">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
+                        <span>Panduan Mengisi Jurnal</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -135,7 +140,7 @@
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih kelas terlebih dahulu, kemudian pilih namamu pada daftar.</p>
                     </div>
-                    <button onclick="syncStudentsFromSheet()" id="btn-refresh-students" title="Muat ulang data dari Google Sheet" class="p-2.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition">
+                    <button onclick="syncStudentsFromSheet()" id="btn-refresh-students" title="Muat ulang data santri" class="p-2.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -331,10 +336,10 @@
                     </div>
 
                     <form id="journal-form" onsubmit="submitJournal(event)" class="space-y-5">
-                        <!-- Tanggal -->
+                        <!-- Tanggal (dibatasi periode 20 Des 2026 - 2 Jan 2027) -->
                         <div>
                             <label for="journal-date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Tanggal Jurnal
+                                Tanggal Jurnal <span class="text-emerald-700 font-semibold normal-case">(20 Des 2026 – 2 Jan 2027)</span>
                             </label>
                             <input 
                                 type="date" 
@@ -538,365 +543,63 @@
 
     <!-- Footer -->
     <footer class="mt-auto py-6 text-center text-xs text-slate-500 border-t border-slate-200/60 bg-white/60">
-        <p class="font-semibold text-slate-600">Sistem Jurnal Liburan Santri • Terintegrasi Google Sheets & Google Sites</p>
-        <p class="mt-1">Setiap catatan santri dilindungi PIN pribadi untuk menjaga privasi.</p>
+        <p class="font-semibold text-slate-600">Jurnal Liburan Santri @ Ponpes Daarus Sunnah Rangkasbitung</p>
+        <p class="mt-1">Semester Ganjil Tahun Ajaran 2026/2027</p>
     </footer>
 
-    <!-- MODAL SETUP GOOGLE SHEET & GOOGLE SITES -->
-    <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+    <!-- MODAL PANDUAN MENGISI JURNAL -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
             <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i data-lucide="database" class="w-5 h-5 text-amber-300"></i>
-                    <h3 class="font-extrabold text-base sm:text-lg">Integrasi Google Sheets & Google Sites</h3>
+                    <i data-lucide="book-open" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="font-extrabold text-base sm:text-lg">Panduan Mengisi Jurnal Liburan</h3>
                 </div>
-                <button onclick="closeSetupModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
-                <button onclick="switchSetupTab('tab-connect')" id="btn-tab-connect" class="setup-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-white text-emerald-700 border-t border-x border-slate-200 -mb-px">
-                    1. Hubungkan URL Script
-                </button>
-                <button onclick="switchSetupTab('tab-script')" id="btn-tab-script" class="setup-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-slate-800">
-                    2. Kode Google Apps Script
-                </button>
-                <button onclick="switchSetupTab('tab-gsites')" id="btn-tab-gsites" class="setup-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-slate-800">
-                    3. Cara Deploy ke Google Sites
-                </button>
+            <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+                <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-amber-900">
+                    <p class="font-bold">Periode Pengisian Jurnal</p>
+                    <p class="mt-0.5">Jurnal liburan diisi setiap hari selama periode <strong>20 Desember 2026 – 2 Januari 2027</strong> (14 hari).</p>
+                </div>
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-1">1. Pilih Kelas & Nama Santri</p>
+                    <p class="text-slate-600">Pilih kelasmu pada menu dropdown pertama, lalu pilih namamu pada dropdown kedua dan klik <strong>Lanjut</strong>.</p>
+                </div>
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-1">2. Buat atau Masukkan PIN Rahasia</p>
+                    <p class="text-slate-600">Jika baru pertama kali mengisi, buat PIN 4–6 angka yang mudah diingat. Jika sudah pernah, masukkan PIN yang sama agar jurnalmu tetap aman.</p>
+                </div>
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-1">3. Lengkapi Mutaba'ah & Cerita Hari Ini</p>
+                    <p class="text-slate-600">Pilih tanggal, centang sholat wajib 5 waktu serta amalan sunnah/bantu orang tua, isi jumlah halaman tilawah, pilih perasaan hari ini, lalu tulis cerita kegiatanmu.</p>
+                </div>
+                <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
+                    <p class="font-bold text-emerald-900 mb-1">4. Simpan & Kunci Sesi</p>
+                    <p class="text-emerald-800">Klik <strong>Simpan Jurnal ke Sistem</strong> untuk merekam laporan ke riwayat pribadimu, lalu klik <strong>Selesai & Kunci Jurnal</strong> jika sudah selesai.</p>
+                </div>
             </div>
 
-            <div class="p-6 max-h-[75vh] overflow-y-auto space-y-5">
-                <!-- TAB 1: CONNECT URL -->
-                <div id="tab-connect" class="setup-tab-content space-y-4">
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs sm:text-sm text-emerald-900">
-                        <p class="font-bold mb-1">Status Koneksi Saat Ini:</p>
-                        <p id="modal-status-desc">Aplikasi sedang berjalan dalam <strong>Mode Simulasi/Demo</strong>.</p>
-                    </div>
-
-                    <div>
-                        <label for="gas-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            URL Web App Google Apps Script (exec)
-                        </label>
-                        <input 
-                            type="url" 
-                            id="gas-url-input" 
-                            placeholder="https://script.google.com/macros/s/AKfycbx.../exec"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        >
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3 pt-2">
-                        <button onclick="saveGasUrl()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition flex items-center gap-2">
-                            <i data-lucide="save" class="w-4 h-4"></i>
-                            <span>Simpan & Hubungkan</span>
-                        </button>
-                        <button onclick="resetToDemoMode()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">
-                            Gunakan Mode Demo
-                        </button>
-                    </div>
-                </div>
-
-                <!-- TAB 2: APPS SCRIPT CODE -->
-                <div id="tab-script" class="setup-tab-content hidden space-y-4">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Kode Backend Google Apps Script (Code.gs)</h4>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                Sudah dilengkapi endpoint <code>getStats</code> untuk menampilkan grafik pengisian jurnal per kelas secara real-time.
-                            </p>
-                        </div>
-                        <button onclick="copyGasCode()" class="shrink-0 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow transition">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Salin Kode</span>
-                        </button>
-                    </div>
-
-                    <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-80"><code>// ============================================================================
-// GOOGLE APPS SCRIPT - BACKEND JURNAL LIBURAN SANTRI (Dengan Statistik Grafik)
-// ============================================================================
-
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  setupSheetsIfNeeded(ss);
-  
-  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getStudents';
-  
-  if (action === 'getStudents') {
-    const sheet = getSantriSheet(ss);
-    const cols = getSantriColMap(sheet, false);
-    const data = sheet.getDataRange().getValues();
-    const students = [];
-    
-    for (let i = 1; i < data.length; i++) {
-      const idVal = data[i][cols.id];
-      const namaVal = data[i][cols.nama];
-      const kelasVal = data[i][cols.kelas];
-      const pinVal = cols.pin !== -1 ? data[i][cols.pin] : '';
-      
-      if (idVal !== '' && idVal !== null && namaVal && kelasVal) {
-        students.push({
-          id: String(idVal).trim(),
-          nama: String(namaVal).trim(),
-          kelas: String(kelasVal).trim(),
-          hasPin: pinVal !== '' && pinVal !== null && pinVal !== undefined
-        });
-      }
-    }
-
-    // Hitung jumlah jurnal per kelas untuk grafik dashboard
-    const sheetJurnal = ss.getSheetByName('Jurnal_Santri');
-    const jData = sheetJurnal.getDataRange().getValues();
-    const journalCounts = {};
-    for (let j = 1; j < jData.length; j++) {
-      const kls = String(jData[j][3] || '').trim();
-      if (kls) {
-        journalCounts[kls] = (journalCounts[kls] || 0) + 1;
-      }
-    }
-    
-    return jsonResponse({
-      status: 'success',
-      students: students,
-      journalCounts: journalCounts
-    });
-  }
-  
-  return jsonResponse({ status: 'error', message: 'Action tidak valid' });
-}
-
-function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  setupSheetsIfNeeded(ss);
-  
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const action = payload.action;
-    
-    if (action === 'verifyOrSetPin') {
-      const sheetSantri = getSantriSheet(ss);
-      const cols = getSantriColMap(sheetSantri, true);
-      const dataSantri = sheetSantri.getDataRange().getValues();
-      const studentId = String(payload.studentId).trim();
-      const inputPin = String(payload.pin).trim();
-      
-      let foundRow = -1;
-      let storedPin = '';
-      
-      for (let i = 1; i < dataSantri.length; i++) {
-        if (String(dataSantri[i][cols.id]).trim() === studentId) {
-          foundRow = i + 1;
-          storedPin = String(dataSantri[i][cols.pin] || '').trim();
-          break;
-        }
-      }
-      
-      if (foundRow === -1) {
-        return jsonResponse({ status: 'error', message: 'Data santri tidak ditemukan.' });
-      }
-      
-      if (!storedPin) {
-        sheetSantri.getRange(foundRow, cols.pin + 1).setValue("'" + inputPin);
-      } else if (storedPin !== inputPin) {
-        return jsonResponse({ status: 'error', message: 'PIN salah! Kamu tidak diizinkan membuka jurnal santri lain.' });
-      }
-      
-      const journals = getJournalsByStudentId(ss, studentId);
-      return jsonResponse({ status: 'success', journals: journals });
-    }
-    
-    if (action === 'saveJournal') {
-      const sheetSantri = getSantriSheet(ss);
-      const cols = getSantriColMap(sheetSantri, true);
-      const dataSantri = sheetSantri.getDataRange().getValues();
-      const studentId = String(payload.studentId).trim();
-      const inputPin = String(payload.pin).trim();
-      
-      let valid = false;
-      for (let i = 1; i < dataSantri.length; i++) {
-        if (String(dataSantri[i][cols.id]).trim() === studentId && String(dataSantri[i][cols.pin] || '').trim() === inputPin) {
-          valid = true;
-          break;
-        }
-      }
-      
-      if (!valid) {
-        return jsonResponse({ status: 'error', message: 'Sesi tidak valid atau PIN salah.' });
-      }
-      
-      const sheetJurnal = ss.getSheetByName('Jurnal_Santri');
-      const journalId = 'JRN-' + new Date().getTime();
-      
-      sheetJurnal.appendRow([
-        journalId,
-        new Date(),
-        studentId,
-        payload.kelas,
-        payload.nama,
-        payload.tanggal,
-        payload.sholatList.join(', '),
-        payload.sholatCount,
-        payload.dhuha ? 'Ya' : 'Tidak',
-        payload.dzikir ? 'Ya' : 'Tidak',
-        payload.birrul ? 'Ya' : 'Tidak',
-        Number(payload.tilawahPages) || 0,
-        payload.tilawahSurah || '-',
-        payload.mood,
-        payload.cerita
-      ]);
-      
-      const journals = getJournalsByStudentId(ss, studentId);
-      return jsonResponse({ status: 'success', message: 'Jurnal berhasil tersimpan!', journals: journals });
-    }
-    
-    return jsonResponse({ status: 'error', message: 'Perintah tidak dikenali' });
-  } catch (err) {
-    return jsonResponse({ status: 'error', message: err.toString() });
-  }
-}
-
-function getSantriSheet(ss) {
-  return ss.getSheetByName('Data_Santri') || ss.getSheetByName('Sheet1') || ss.getSheets()[0];
-}
-
-function getSantriColMap(sheet, createPinColIfMissing) {
-  const lastCol = Math.max(sheet.getLastColumn(), 1);
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim().toLowerCase());
-  
-  let idIdx = headers.findIndex(h => h === 'nis' || h === 'id_santri' || h === 'id santri' || h === 'id');
-  let namaIdx = headers.findIndex(h => h === 'nama' || h === 'nama_santri' || h === 'nama santri' || h === 'nama lengkap');
-  let kelasIdx = headers.findIndex(h => h === 'kelas' || h === 'class');
-  let pinIdx = headers.findIndex(h => h === 'pin_rahasia' || h === 'pin rahasia' || h === 'pin');
-  
-  if (idIdx === -1) idIdx = 0;
-  if (namaIdx === -1) namaIdx = 1;
-  if (kelasIdx === -1) kelasIdx = 2;
-  
-  if (pinIdx === -1 && createPinColIfMissing) {
-    pinIdx = lastCol;
-    sheet.getRange(1, pinIdx + 1).setValue('PIN_Rahasia');
-  }
-  
-  return { id: idIdx, nama: namaIdx, kelas: kelasIdx, pin: pinIdx };
-}
-
-function getJournalsByStudentId(ss, studentId) {
-  const sheet = ss.getSheetByName('Jurnal_Santri');
-  const data = sheet.getDataRange().getValues();
-  const list = [];
-  
-  for (let i = data.length - 1; i >= 1; i--) {
-    if (String(data[i][2]).trim() === studentId) {
-      list.push({
-        id: data[i][0],
-        tanggal: formatDateStr(data[i][5]),
-        sholatList: data[i][6] ? String(data[i][6]).split(', ').filter(Boolean) : [],
-        sholatCount: Number(data[i][7]) || 0,
-        dhuha: data[i][8] === 'Ya',
-        dzikir: data[i][9] === 'Ya',
-        birrul: data[i][10] === 'Ya',
-        tilawahPages: Number(data[i][11]) || 0,
-        tilawahSurah: data[i][12] || '',
-        mood: data[i][13] || 'Senang',
-        cerita: data[i][14] || ''
-      });
-    }
-  }
-  return list;
-}
-
-function setupSheetsIfNeeded(ss) {
-  let sheetSantri = ss.getSheetByName('Data_Santri') || ss.getSheetByName('Sheet1');
-  if (!sheetSantri) {
-    sheetSantri = ss.insertSheet('Data_Santri');
-    sheetSantri.appendRow(['NIS', 'Nama', 'Kelas', 'PIN_Rahasia']);
-    sheetSantri.appendRow(['262172', 'Abudzar Al Ghifari', '1 MSW', '']);
-  }
-  
-  let sheetJurnal = ss.getSheetByName('Jurnal_Santri');
-  if (!sheetJurnal) {
-    sheetJurnal = ss.insertSheet('Jurnal_Santri');
-    sheetJurnal.appendRow([
-      'ID_Jurnal', 'Timestamp', 'ID_Santri', 'Kelas', 'Nama_Santri',
-      'Tanggal_Jurnal', 'Sholat_5_Waktu', 'Jumlah_Sholat', 'Sholat_Dhuha',
-      'Dzikir_Pagi_Petang', 'Bantu_Orang_Tua', 'Tilawah_Halaman',
-      'Keterangan_Surat', 'Perasaan', 'Cerita_Kegiatan'
-    ]);
-  }
-}
-
-function formatDateStr(val) {
-  if (val instanceof Date) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  }
-  return String(val);
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}</code></pre>
-                </div>
-
-                <!-- TAB 3: PANDUAN GOOGLE SITES -->
-                <div id="tab-gsites" class="setup-tab-content hidden space-y-4 text-xs sm:text-sm text-slate-700">
-                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-slate-900 mb-1">1. Perbarui Kode di Apps Script</h4>
-                        <p class="text-slate-600">Salin kode dari Tab 2 ke editor Apps Script Google Sheet Anda, lalu klik <strong>Deploy &gt; Manage deployments &gt; Edit (ikon pensil) &gt; New version &gt; Deploy</strong> agar grafik mendapat data jumlah jurnal terbaru.</p>
-                    </div>
-                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-slate-900 mb-1">2. Embed ke Google Sites</h4>
-                        <p class="text-slate-600">Buka Google Sites &rarr; <strong>Insert &gt; Embed &gt; Embed code</strong> &rarr; Tempel kode HTML ini (pastikan <code>DEFAULT_GAS_URL</code> sudah diisi URL Web App Anda) &rarr; Klik <strong>Publish</strong>.</p>
-                    </div>
-                </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeGuideModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition">
+                    Mengerti, Tutup
+                </button>
             </div>
         </div>
     </div>
-
-    <!-- MODAL PANDUAN MENGISI JURNAL -->
-<div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
-        <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <i data-lucide="book-open" class="w-5 h-5 text-amber-300"></i>
-                <h3 class="font-extrabold text-base sm:text-lg">Panduan Mengisi Jurnal Liburan</h3>
-            </div>
-            <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                <p class="font-bold text-slate-900 mb-1">1. Pilih Kelas & Nama Santri</p>
-                <p class="text-slate-600">Pilih kelasmu pada menu dropdown pertama, lalu pilih namamu pada dropdown kedua dan klik <strong>Lanjut</strong>.</p>
-            </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                <p class="font-bold text-slate-900 mb-1">2. Buat atau Masukkan PIN Rahasia</p>
-                <p class="text-slate-600">Jika baru pertama kali mengisi, buat PIN 4–6 angka yang mudah diingat. Jika sudah pernah, masukkan PIN yang sama agar jurnalmu tetap aman.</p>
-            </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                <p class="font-bold text-slate-900 mb-1">3. Lengkapi Mutaba'ah & Cerita Hari Ini</p>
-                <p class="text-slate-600">Pilih tanggal, centang sholat wajib 5 waktu serta amalan sunnah/bantu orang tua, isi jumlah halaman tilawah, pilih perasaan hari ini, lalu tulis cerita kegiatanmu.</p>
-            </div>
-            <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
-                <p class="font-bold text-emerald-900 mb-1">4. Simpan & Kunci Sesi</p>
-                <p class="text-emerald-800">Klik <strong>Simpan Jurnal ke Sistem</strong> untuk merekam laporan ke riwayat pribadimu, lalu klik <strong>Selesai & Kunci Jurnal</strong> jika sudah selesai.</p>
-            </div>
-        </div>
-
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-            <button onclick="closeGuideModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition">
-                Mengerti, Tutup
-            </button>
-        </div>
-    </div>
-</div>
 
     <!-- APPLICATION LOGIC -->
     <script>
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwCATbTlZWbaO97VWM3j3tZd7SQuV4PyQIqICCBcnDtLE16jF_m9zGbh_aPJRP84PZC/exec";
+
+        const HOLIDAY_PERIOD = {
+            start: "2026-12-20",
+            end: "2027-01-02",
+            label: "20 Des 2026 – 2 Jan 2027"
+        };
 
         const DEMO_STUDENTS = [
             { id: "S001", kelas: "7A", nama: "Ahmad Fauzan Al-Ghifari", hasPin: true },
@@ -921,36 +624,40 @@ function jsonResponse(obj) {
 
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            setDefaultDateToday();
+            applyHolidayPeriod();
             updateConnectionBadge();
             loadStudents();
         });
 
-        function setDefaultDateToday() {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            document.getElementById('journal-date').value = `${yyyy}-${mm}-${dd}`;
+        function applyHolidayPeriod() {
+            const periodEl = document.getElementById("holiday-period-text");
+            if (periodEl) periodEl.textContent = HOLIDAY_PERIOD.label;
+
+            const dateInput = document.getElementById("journal-date");
+            if (!dateInput) return;
+
+            dateInput.min = HOLIDAY_PERIOD.start;
+            dateInput.max = HOLIDAY_PERIOD.end;
+
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+            if (todayStr < HOLIDAY_PERIOD.start) {
+                dateInput.value = HOLIDAY_PERIOD.start;
+            } else if (todayStr > HOLIDAY_PERIOD.end) {
+                dateInput.value = HOLIDAY_PERIOD.end;
+            } else {
+                dateInput.value = todayStr;
+            }
         }
 
         function updateConnectionBadge() {
             const badge = document.getElementById('connection-badge');
-            const modalDesc = document.getElementById('modal-status-desc');
-            document.getElementById('gas-url-input').value = gasUrl;
-
+            if (!badge) return;
             if (gasUrl && gasUrl.startsWith('https://script.google.com')) {
-                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Terhubung Google Sheet</span>`;
-                if (modalDesc) {
-                    modalDesc.innerHTML = `Aplikasi <strong>Sudah Terhubung</strong> ke Google Apps Script Anda.`;
-                }
             } else {
-                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Mode Simulasi</span>`;
-                if (modalDesc) {
-                    modalDesc.innerHTML = `Aplikasi sedang berjalan dalam <strong>Mode Simulasi/Demo</strong>.`;
-                }
             }
         }
 
@@ -969,13 +676,12 @@ function jsonResponse(obj) {
                     if (result.status === 'success' && Array.isArray(result.students)) {
                         studentsData = result.students;
                         journalCountsByClass = result.journalCounts || {};
-                        showToast('Data santri & grafik berhasil dimuat dari Google Sheet', 'success');
                     } else {
                         throw new Error(result.message || 'Gagal memuat data');
                     }
                 } catch (error) {
                     console.error('Detail error fetch Google Sheet:', error);
-                    showToast('Gagal mengambil data Google Sheet, beralih ke mode demo.', 'error');
+                    showToast('Gagal mengambil data dari server, menampilkan data contoh.', 'error');
                     loadDemoDataAndStats();
                 }
             } else {
@@ -991,7 +697,6 @@ function jsonResponse(obj) {
             studentsData = [...DEMO_STUDENTS];
             const allDemoJournals = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
             journalCountsByClass = { '7A': 5, '7B': 3, '8A': 4, '8B': 2, '9A': 3, '9B': 1 };
-            // Tambahkan hitungan asli dari localStorage jika santri baru saja mengisi
             Object.values(allDemoJournals).flat().forEach(j => {
                 if (j.kelas) journalCountsByClass[j.kelas] = (journalCountsByClass[j.kelas] || 0);
             });
@@ -1001,7 +706,6 @@ function jsonResponse(obj) {
             loadStudents();
         }
 
-        // Mengisi Dropdown Kelas (dari data unik di Google Sheet)
         function populateClassDropdown() {
             const selectKelas = document.getElementById('dropdown-kelas');
             const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))].sort();
@@ -1009,7 +713,6 @@ function jsonResponse(obj) {
             selectKelas.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
                 uniqueClasses.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
 
-            // Reset dropdown santri
             const selectSantri = document.getElementById('dropdown-santri');
             selectSantri.innerHTML = `<option value="">-- Pilih kelas terlebih dahulu --</option>`;
             selectSantri.disabled = true;
@@ -1017,7 +720,6 @@ function jsonResponse(obj) {
             document.getElementById('btn-lanjut-pin').disabled = true;
         }
 
-        // Saat Kelas Dipilih -> Isi Dropdown Nama Santri
         function onClassDropdownChange() {
             const kelas = document.getElementById('dropdown-kelas').value;
             const selectSantri = document.getElementById('dropdown-santri');
@@ -1178,7 +880,7 @@ function jsonResponse(obj) {
                     }
                 } catch (err) {
                     console.error(err);
-                    showToast('Terjadi kesalahan koneksi ke Google Sheet.', 'error');
+                    showToast('Terjadi kesalahan koneksi ke server.', 'error');
                 }
             } else {
                 const localPins = JSON.parse(localStorage.getItem('demo_santri_pins') || '{}');
@@ -1223,6 +925,7 @@ function jsonResponse(obj) {
             document.getElementById('active-student-name').textContent = selectedStudent.nama;
             document.getElementById('active-student-class').textContent = `Kelas ${selectedStudent.kelas}`;
 
+            applyHolidayPeriod();
             renderPersonalHistory();
             switchView('view-journal-dashboard', 3);
         }
@@ -1232,7 +935,7 @@ function jsonResponse(obj) {
             verifiedPin = null;
             studentJournals = [];
             document.getElementById('journal-form').reset();
-            setDefaultDateToday();
+            applyHolidayPeriod();
             switchView('view-select-student', 1);
             renderJournalChart();
             showToast('Sesi jurnal telah dikunci kembali.', 'info');
@@ -1288,13 +991,13 @@ function jsonResponse(obj) {
                         journalCountsByClass[selectedStudent.kelas] = (journalCountsByClass[selectedStudent.kelas] || 0) + 1;
                         renderPersonalHistory();
                         resetJournalInputs();
-                        showToast('Barakallah! Jurnal berhasil disimpan ke Google Sheet.', 'success');
+                        showToast('Barakallah! Jurnal berhasil disimpan.', 'success');
                     } else {
                         showToast(result.message || 'Gagal menyimpan jurnal.', 'error');
                     }
                 } catch (err) {
                     console.error(err);
-                    showToast('Gagal terhubung ke Google Sheet saat menyimpan.', 'error');
+                    showToast('Gagal terhubung ke server saat menyimpan.', 'error');
                 }
             } else {
                 const allDemoJournals = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
@@ -1386,43 +1089,15 @@ function jsonResponse(obj) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openSetupModal() { document.getElementById('setup-modal').classList.remove('hidden'); lucide.createIcons(); }
-        function closeSetupModal() { document.getElementById('setup-modal').classList.add('hidden'); }
-        function switchSetupTab(tabId) {
-            document.querySelectorAll('.setup-tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(tabId).classList.remove('hidden');
-            document.querySelectorAll('.setup-tab-btn').forEach(btn => {
-                btn.className = "setup-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-slate-800";
-            });
-            document.getElementById(`btn-${tabId}`).className = "setup-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl bg-white text-emerald-700 border-t border-x border-slate-200 -mb-px";
+        function openGuideModal() {
+            document.getElementById('guide-modal').classList.remove('hidden');
+            lucide.createIcons();
         }
-        function saveGasUrl() {
-            const url = document.getElementById('gas-url-input').value.trim();
-            if (!url.startsWith('https://script.google.com')) { showToast('URL tidak valid!', 'error'); return; }
-            gasUrl = url;
-            localStorage.setItem('jurnal_santri_gas_url', gasUrl);
-            updateConnectionBadge();
-            closeSetupModal();
-            syncStudentsFromSheet();
+
+        function closeGuideModal() {
+            document.getElementById('guide-modal').classList.add('hidden');
         }
-        function resetToDemoMode() {
-            gasUrl = "";
-            localStorage.removeItem('jurnal_santri_gas_url');
-            document.getElementById('gas-url-input').value = "";
-            updateConnectionBadge();
-            closeSetupModal();
-            syncStudentsFromSheet();
-        }
-        function copyGasCode() {
-            const codeText = document.getElementById('gas-code-block').innerText;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Kode Google Apps Script berhasil disalin!', 'success');
-        }
+
         function formatTanggalIndo(dateStr) {
             if (!dateStr) return '-';
             const parts = dateStr.split('-');
@@ -1430,11 +1105,13 @@ function jsonResponse(obj) {
             const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
             return `${parts[2]} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
         }
+
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -1445,15 +1122,6 @@ function jsonResponse(obj) {
             container.appendChild(toast);
             lucide.createIcons();
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
-        }
-
-        function openGuideModal() {
-            document.getElementById('guide-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeGuideModal() {
-            document.getElementById('guide-modal').classList.add('hidden');
         }
     </script>
 </body>
