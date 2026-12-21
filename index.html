@@ -411,6 +411,8 @@
         const CLASS_ORDER = ["MSW", "MSU"];
         const SHOLAT_LIST = ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"];
         const MOOD_EMOJI = { Senang: "😊", Semangat: "🔥", Tenang: "😌", Lelah: "😴", "Rindu Pondok": "🕌" };
+        const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const BULAN_INDO = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
         const DEMO_STUDENTS = [
             { id: "262172", kelas: "1 MSW", nama: "Abudzar Al Ghifari", hasPin: false },
@@ -455,12 +457,71 @@
             return div.innerHTML;
         }
 
-        function formatTanggalIndo(dateStr) {
-            if (!dateStr) return '-';
-            const parts = String(dateStr).split('-');
-            if (parts.length !== 3) return dateStr;
-            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            return `${parts[2]} ${bulan[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+        function formatWibFromDate(dateObj, includeTime = true) {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).formatToParts(dateObj);
+
+            const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            const weekdayStr = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                weekday: 'short'
+            }).format(dateObj);
+
+            const weekdayMap = { Min: 'Minggu', Sen: 'Senin', Sel: 'Selasa', Rab: 'Rabu', Kam: 'Kamis', Jum: 'Jumat', Sab: 'Sabtu' };
+            const hari = weekdayMap[weekdayStr.replace('.', '')] || HARI_INDO[dateObj.getDay()];
+            const tanggal = Number(map.day);
+            const bulan = BULAN_INDO[Number(map.month) - 1] || map.month;
+            const tahun = map.year;
+            const jam = includeTime ? `${map.hour}.${map.minute} WIB` : '00.00 WIB';
+
+            return `${hari}, ${tanggal} ${bulan} ${tahun} ${jam}`;
+        }
+
+        function formatTanggalIndo(dateStr, fallbackTime = '') {
+            if (!dateStr && !fallbackTime) return '-';
+
+            const raw = String(dateStr || '').trim();
+            // Jika sudah berformat Indonesia lengkap dari backend
+            if (/^(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu),\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s+\d{2}\.\d{2}\s+WIB$/.test(raw)) {
+                return raw;
+            }
+
+            const ymdMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (ymdMatch) {
+                const year = Number(ymdMatch[1]);
+                const month = Number(ymdMatch[2]);
+                const day = Number(ymdMatch[3]);
+                const now = new Date();
+                const timeSource = fallbackTime ? new Date(fallbackTime) : now;
+                const validTime = timeSource && !isNaN(timeSource.getTime()) ? timeSource : now;
+
+                const timeParts = new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Jakarta',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }).formatToParts(validTime);
+                const tMap = Object.fromEntries(timeParts.map(p => [p.type, p.value]));
+
+                const utcForDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
+                const hari = HARI_INDO[utcForDay.getUTCDay()];
+                const bulan = BULAN_INDO[month - 1] || ymdMatch[2];
+                return `${hari}, ${day} ${bulan} ${year} ${tMap.hour}.${tMap.minute} WIB`;
+            }
+
+            const parsed = new Date(raw);
+            if (!isNaN(parsed.getTime())) {
+                return formatWibFromDate(parsed, true);
+            }
+
+            return raw;
         }
 
         function setButtonLoading(btn, loading, label) {
@@ -779,6 +840,7 @@
             e.preventDefault();
             if (!selectedStudent || !verifiedPin) return;
 
+            const nowIso = new Date().toISOString();
             const sholatList = Array.from(document.querySelectorAll('input[name="sholat"]:checked')).map(cb => cb.value);
             const payload = {
                 action: 'saveJournal',
@@ -787,6 +849,7 @@
                 kelas: selectedStudent.kelas,
                 nama: selectedStudent.nama,
                 tanggal: document.getElementById('journal-date').value,
+                createdAt: nowIso,
                 sholatList,
                 sholatCount: sholatList.length,
                 dhuha: document.getElementById('amalan-dhuha').checked,
@@ -833,6 +896,45 @@
             setButtonLoading(btn, false, '');
         }
 
+        function extractDateKey(item) {
+            if (item && item.tanggalRaw && /^\d{4}-\d{2}-\d{2}$/.test(String(item.tanggalRaw).trim())) {
+                return String(item.tanggalRaw).trim();
+            }
+
+            const raw = String(item?.tanggal || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+                return raw;
+            }
+
+            // Jika berformat "Senin, 21 Des 2026 07.00 WIB"
+            const indoMatch = raw.match(/(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/);
+            if (indoMatch) {
+                const day = String(indoMatch[1]).padStart(2, '0');
+                const monthIdx = BULAN_INDO.findIndex(b => b.toLowerCase() === indoMatch[2].toLowerCase());
+                const month = monthIdx !== -1 ? String(monthIdx + 1).padStart(2, '0') : '01';
+                return `${indoMatch[3]}-${month}-${day}`;
+            }
+
+            return raw;
+        }
+
+        function deduplicateJournalsByDate(journals) {
+            const seen = new Set();
+            const result = [];
+
+            for (const item of journals) {
+                const key = extractDateKey(item);
+                if (key && seen.has(key)) {
+                    continue;
+                }
+                if (key) {
+                    seen.add(key);
+                }
+                result.push(item);
+            }
+
+            return result;
+        }
         function resetJournalInputs() {
             document.getElementById('journal-story').value = '';
             document.getElementById('tilawah-surah').value = '';
@@ -842,9 +944,11 @@
 
         function renderPersonalHistory() {
             const container = document.getElementById('personal-history-list');
-            const totalDays = studentJournals.length;
-            const totalTilawah = studentJournals.reduce((s, i) => s + (Number(i.tilawahPages) || 0), 0);
-            const totalPrayers = studentJournals.reduce((s, i) => s + (Number(i.sholatCount) || 0), 0);
+            const uniqueJournals = deduplicateJournalsByDate(studentJournals);
+
+            const totalDays = uniqueJournals.length;
+            const totalTilawah = uniqueJournals.reduce((s, i) => s + (Number(i.tilawahPages) || 0), 0);
+            const totalPrayers = uniqueJournals.reduce((s, i) => s + (Number(i.sholatCount) || 0), 0);
 
             document.getElementById('stat-days').textContent = totalDays;
             document.getElementById('stat-tilawah').textContent = totalTilawah;
@@ -855,11 +959,11 @@
                 return;
             }
 
-            container.innerHTML = studentJournals.map(item => `
+            container.innerHTML = uniqueJournals.map(item => `
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">${formatTanggalIndo(item.tanggal)}</span>
-                        <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${MOOD_EMOJI[item.mood] || '😊'} ${escapeHtml(item.mood)}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">${escapeHtml(formatTanggalIndo(item.tanggal, item.timestampFormatted || item.createdAt))}</span>
+                        <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">${MOOD_EMOJI[item.mood] || '😊'} ${escapeHtml(item.mood)}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                         <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">Sholat: ${item.sholatCount}/5</span>
